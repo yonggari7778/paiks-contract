@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>미성년자 보호자 동의서 전자서명</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #5f6b82;
+    --line: #e2e6ee;
+    --navy: #1b2a4a;
+    --accent: #f5c400;
+    --danger: #c93b2b;
+    --ok: #1b7a4b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    line-height: 1.55;
+    padding: 14px 12px 48px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .header {
+    background: var(--navy);
+    color: #fff;
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    margin-bottom: 12px;
+  }
+  .header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #172033;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .header h1 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.3; }
+  .header p { margin: 5px 0 0; font-size: 13px; color: rgba(255,255,255,0.82); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 520px) { .summary-grid { grid-template-columns: 1fr; } }
+  .kv {
+    background: #f8f9fb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .kv .k { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kv .v { font-size: 13.5px; font-weight: 700; margin-top: 2px; word-break: keep-all; }
+  .terms {
+    font-size: 13px;
+    color: #2c3547;
+    white-space: pre-line;
+    background: #fafbfc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+  .req { color: var(--danger); }
+  input[type="text"], input[type="tel"], input[type="date"], select {
+    width: 100%;
+    border: 1px solid #cfd6e3;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--ink);
+  }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .check-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    background: #f8f9fb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .check-row input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; }
+  .sig-wrap {
+    border: 1.5px dashed #9aa7bd;
+    border-radius: 12px;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas#sig-pad {
+    display: block;
+    width: 100%;
+    height: 150px;
+    cursor: crosshair;
+  }
+  .sig-hint {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #9aa7bd;
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .sig-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+  .btn-sub {
+    border: 1px solid #cfd6e3;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 14px;
+    cursor: pointer;
+  }
+  .btn-accent {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #172033;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 13px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .err {
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 700;
+    margin: 8px 0 0;
+    display: none;
+  }
+  .result-box {
+    display: none;
+    border: 2px solid var(--ok);
+    background: #f3fbf7;
+  }
+  .result-box.show { display: block; }
+  .result-img {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-top: 10px;
+    background: #fff;
+  }
+  .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="badge">근로기준법 제66조 · 전자서명</div>
+    <h1 id="hdr-title">미성년자 취업 보호자(친권자) 동의서</h1>
+    <p id="hdr-sub">내용을 확인하신 뒤 친권자(후견인) 정보와 손글씨 서명을 입력해 주세요.</p>
+  </div>
+
+  <div class="card">
+    <h2>1. 취업 사업장 및 근로 조건</h2>
+    <div id="work-summary" style="display:none">
+      <div class="summary-grid" id="summary-grid"></div>
+    </div>
+    <div id="work-inputs">
+      <div class="grid-2">
+        <div class="field">
+          <label>사업장명 (매장명) <span class="req">*</span></label>
+          <input type="text" id="w-place" placeholder="예: ○○카페 ○○점">
+        </div>
+        <div class="field">
+          <label>담당 업무</label>
+          <input type="text" id="w-job" placeholder="예: 음료 제조 및 매장 관리">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>계약(취업) 기간</label>
+          <input type="text" id="w-period" placeholder="예: 2026-01-01 ~ 2026-12-31">
+        </div>
+        <div class="field">
+          <label>근로 시간</label>
+          <input type="text" id="w-hours" placeholder="예: 11:00 ~ 15:00">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>임금 (시급)</label>
+        <input type="text" id="w-wage" placeholder="예: 시급 10,700원">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 미성년 근로자 인적사항</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label>근로자 성명 <span class="req">*</span></label>
+        <input type="text" id="minor-name" placeholder="홍길동">
+      </div>
+      <div class="field">
+        <label>생년월일 <span class="req">*</span></label>
+        <input type="text" id="minor-birth" placeholder="2009-05-10 (또는 090510)">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>연락처 <span class="req">*</span></label>
+        <input type="tel" id="minor-phone" placeholder="010-0000-0000">
+      </div>
+      <div class="field">
+        <label>거주지 주소 <span class="req">*</span></label>
+        <input type="text" id="minor-addr" placeholder="시/구/동 도로명 주소">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. 친권자(후견인) 인적사항</h2>
+    <div class="grid-2">
+      <div class="field">
+        <label>친권자(후견인) 성명 <span class="req">*</span></label>
+        <input type="text" id="guard-name" placeholder="보호자 성함">
+      </div>
+      <div class="field">
+        <label>근로자와의 관계 <span class="req">*</span></label>
+        <select id="guard-rel">
+          <option value="부">부 (아버지)</option>
+          <option value="모" selected>모 (어머니)</option>
+          <option value="법정후견인">법정후견인</option>
+          <option value="기타 친권자">기타 친권자</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>생년월일 <span class="req">*</span></label>
+        <input type="text" id="guard-birth" placeholder="1978-03-15 (또는 780315)">
+      </div>
+      <div class="field">
+        <label>연락처 <span class="req">*</span></label>
+        <input type="tel" id="guard-phone" placeholder="010-0000-0000">
+      </div>
+    </div>
+    <label class="check-row" style="margin-bottom:8px">
+      <input type="checkbox" id="same-addr">
+      <span>근로자 거주지 주소와 동일합니다</span>
+    </label>
+    <div class="field" style="margin-bottom:0">
+      <label>친권자 거주지 주소 <span class="req">*</span></label>
+      <input type="text" id="guard-addr" placeholder="시/구/동 도로명 주소">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. 동의 내용 및 친권자 서명</h2>
+    <div class="terms" id="consent-text">본인은 위 미성년 근로자의 친권자(또는 후견인)로서, 「근로기준법」 제66조 및 제67조에 따라 위 사업장에서 해당 근로조건으로 취업·근로하는 것에 대하여 이의 없이 동의합니다.
+
+아울러 만 18세 미만 연소근로자의 법정 근로시간 제한(1일 7시간, 1주 35시간 이내) 및 야간(22:00~06:00)·휴일근로 제한 규정을 확인하였으며, 사업장 요청 시 가족관계증명서 등 친권자 확인 서류를 제출할 것을 확인합니다.</div>
+
+    <label class="check-row" style="margin-top:12px">
+      <input type="checkbox" id="agree-consent">
+      <span>위 미성년자 취업 동의 내용을 확인하였으며, 친권자(후견인)로서 이에 동의합니다.</span>
+    </label>
+
+    <div class="field">
+      <label>작성일 <span class="req">*</span></label>
+      <input type="date" id="sign-date">
+    </div>
+
+    <div class="field">
+      <label>친권자(후견인) 손글씨 서명 <span class="req">*</span></label>
+      <div class="sig-wrap">
+        <canvas id="sig-pad"></canvas>
+        <div class="sig-hint" id="sig-hint">여기에 손가락으로 서명해 주세요</div>
+      </div>
+      <div class="sig-actions">
+        <button type="button" class="btn-sub" id="clear-sig">서명 지우기</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" id="submit-btn">완성된 동의서 이미지 만들기</button>
+    <p class="err" id="err-msg"></p>
+    <p class="note">입력한 정보는 외부 서버로 전송되지 않으며, 내 기기 안에서만 이미지로 저장됩니다.</p>
+  </div>
+
+  <div class="card result-box" id="result-card">
+    <h2>완료! 아래 이미지를 저장해 매장에 보내 주세요</h2>
+    <p class="note">모바일에서는 이미지를 길게 눌러 저장하거나 아래 버튼을 눌러 공유할 수 있습니다.</p>
+    <a id="download-link" class="btn-accent" download="미성년자_보호자동의서.png">이미지 저장하기 (PNG)</a>
+    <button type="button" class="btn-primary" id="share-btn" style="margin-top:8px; background:var(--ok);">카톡 / 공유하기로 바로 보내기</button>
+    <img id="result-img" class="result-img" alt="완성된 보호자 동의서">
+  </div>
+</div>
+
+<script>
+(function() {
+  function b64UrlDecode(str) {
+    let s = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  const params = new URLSearchParams(location.search);
+  const rawC = params.get("c");
+  let data = null;
+  if (rawC) {
+    try { data = JSON.parse(b64UrlDecode(rawC)); } catch {}
+  }
+
+  const hasPrefill = Boolean(data && data.place);
+  if (hasPrefill) {
+    document.getElementById("work-summary").style.display = "block";
+    document.getElementById("work-inputs").style.display = "none";
+    document.getElementById("hdr-title").textContent = `${data.place} 미성년자 보호자 동의서`;
+    if (data.name) {
+      document.getElementById("minor-name").value = data.name;
+    }
+
+    const period = (data.start && data.end) ? `${data.start} ~ ${data.end}` : "별도 안내";
+    const hours = (data.workStart && data.workEnd) ? `${data.workStart} ~ ${data.workEnd}` : "별도 안내";
+    const brk = (data.breakStart && data.breakEnd) ? `${data.breakStart} ~ ${data.breakEnd}` : "별도 안내";
+    const wage = data.wage ? `시급 ${Number(data.wage).toLocaleString()}원` : "별도 안내";
+
+    const items = [
+      ["사업장명", data.place],
+      ["담당 업무", data.job || "매장 업무"],
+      ["계약 기간", period],
+      ["근로 시간", `${hours} (휴게 ${brk})`],
+      ["임금", wage]
+    ];
+    const grid = document.getElementById("summary-grid");
+    items.forEach(([k, v]) => {
+      const el = document.createElement("div");
+      el.className = "kv";
+      el.innerHTML = `<div class="k">${k}</div><div class="v"></div>`;
+      el.querySelector(".v").textContent = v;
+      grid.appendChild(el);
+    });
+  }
+
+  // Same address helper
+  const sameChk = document.getElementById("same-addr");
+  const minorAddr = document.getElementById("minor-addr");
+  const guardAddr = document.getElementById("guard-addr");
+  sameChk.addEventListener("change", () => {
+    if (sameChk.checked) {
+      guardAddr.value = minorAddr.value;
+    }
+  });
+  minorAddr.addEventListener("input", () => {
+    if (sameChk.checked) guardAddr.value = minorAddr.value;
+  });
+
+  // Default date = today
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  document.getElementById("sign-date").value = `${yyyy}-${mm}-${dd}`;
+
+  // Signature pad
+  const canvas = document.getElementById("sig-pad");
+  const ctx = canvas.getContext("2d");
+  const hint = document.getElementById("sig-hint");
+  let drawing = false;
+  let hasInk = false;
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.max(window.devicePixelRatio || 1, 2);
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = "#111827";
+  }
+  resizeCanvas();
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  canvas.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drawing = true;
+    hasInk = true;
+    hint.style.display = "none";
+    const p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+  canvas.addEventListener("pointerup", () => { drawing = false; });
+  canvas.addEventListener("pointercancel", () => { drawing = false; });
+
+  document.getElementById("clear-sig").onclick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasInk = false;
+    hint.style.display = "grid";
+  };
+
+  let finalBlob = null;
+  document.getElementById("submit-btn").onclick = () => {
+    const err = document.getElementById("err-msg");
+    err.style.display = "none";
+
+    const place = hasPrefill ? data.place : document.getElementById("w-place").value.trim();
+    const job = hasPrefill ? (data.job || "매장 업무") : (document.getElementById("w-job").value.trim() || "미기재");
+    const period = hasPrefill
+      ? ((data.start && data.end) ? `${data.start} ~ ${data.end}` : "별도 안내")
+      : (document.getElementById("w-period").value.trim() || "별도 안내");
+    const hours = hasPrefill
+      ? ((data.workStart && data.workEnd) ? `${data.workStart} ~ ${data.workEnd}` : "별도 안내")
+      : (document.getElementById("w-hours").value.trim() || "별도 안내");
+    const wage = hasPrefill
+      ? (data.wage ? `시급 ${Number(data.wage).toLocaleString()}원` : "별도 안내")
+      : (document.getElementById("w-wage").value.trim() || "별도 안내");
+
+    const mName = document.getElementById("minor-name").value.trim();
+    const mBirth = document.getElementById("minor-birth").value.trim();
+    const mPhone = document.getElementById("minor-phone").value.trim();
+    const mAddr = document.getElementById("minor-addr").value.trim();
+
+    const gName = document.getElementById("guard-name").value.trim();
+    const gRel = document.getElementById("guard-rel").value;
+    const gBirth = document.getElementById("guard-birth").value.trim();
+    const gPhone = document.getElementById("guard-phone").value.trim();
+    const gAddr = document.getElementById("guard-addr").value.trim();
+
+    const signDate = document.getElementById("sign-date").value.trim();
+    const agreed = document.getElementById("agree-consent").checked;
+
+    if (!place) {
+      err.textContent = "사업장명(매장명)을 입력해 주세요.";
+      err.style.display = "block";
+      return;
+    }
+    if (!mName || !mBirth || !mPhone || !mAddr) {
+      err.textContent = "미성년 근로자의 성명, 생년월일, 연락처, 주소를 모두 입력해 주세요.";
+      err.style.display = "block";
+      return;
+    }
+    if (!gName || !gBirth || !gPhone || !gAddr || !signDate) {
+      err.textContent = "친권자(후견인)의 성명, 생년월일, 연락처, 주소, 작성일을 모두 입력해 주세요.";
+      err.style.display = "block";
+      return;
+    }
+    if (!agreed) {
+      err.textContent = "동의 확인 체크박스에 체크해 주세요.";
+      err.style.display = "block";
+      return;
+    }
+    if (!hasInk) {
+      err.textContent = "서명란에 친권자(후견인) 손글씨 서명을 적어 주세요.";
+      err.style.display = "block";
+      return;
+    }
+
+    const W = 1000;
+    const pad = 48;
+    const out = document.createElement("canvas");
+    const c = out.getContext("2d");
+
+    function wrapLines(text, maxW, font) {
+      c.font = font;
+      const lines = [];
+      for (const rawLine of text.split("\n")) {
+        if (!rawLine) { lines.push(""); continue; }
+        let line = "";
+        for (const ch of rawLine) {
+          if (c.measureText(line + ch).width > maxW) {
+            lines.push(line);
+            line = ch;
+          } else line += ch;
+        }
+        if (line) lines.push(line);
+      }
+      return lines;
+    }
+
+    const consentLines = wrapLines(document.getElementById("consent-text").textContent, W - pad * 2 - 28, "18.5px sans-serif");
+    const workRows = [
+      ["사업장명", place],
+      ["담당 업무", job],
+      ["계약 기간", period],
+      ["근로 시간", hours],
+      ["임금", wage]
+    ];
+    const minorRows = [
+      ["성명", mName],
+      ["생년월일", mBirth],
+      ["연락처", mPhone],
+      ["거주지 주소", mAddr]
+    ];
+    const guardRows = [
+      ["친권자 성명", `${gName} (근로자와의 관계: ${gRel})`],
+      ["생년월일", gBirth],
+      ["연락처", gPhone],
+      ["거주지 주소", gAddr],
+      ["작성일", `${signDate} (서명 시각: ${new Date().toLocaleString("ko-KR")})`]
+    ];
+
+    const consentBoxH = consentLines.length * 26 + 28;
+    const H = 148 + (workRows.length * 42 + 56) + (minorRows.length * 42 + 56) + (guardRows.length * 42 + 56) + consentBoxH + 220;
+
+    out.width = W;
+    out.height = H;
+    c.fillStyle = "#ffffff";
+    c.fillRect(0, 0, W, H);
+
+    // Header
+    c.fillStyle = "#1b2a4a";
+    c.fillRect(0, 0, W, 118);
+    c.fillStyle = "#f5c400";
+    c.font = "bold 18px sans-serif";
+    c.fillText(`${place} · 근로기준법 제66조`, pad, 44);
+    c.fillStyle = "#ffffff";
+    c.font = "bold 29px sans-serif";
+    c.fillText(`미성년자 취업 보호자(친권자) 동의서 (${mName})`, pad, 88);
+
+    function drawTable(title, rows, startY) {
+      let y = startY;
+      c.fillStyle = "#1b2a4a";
+      c.font = "bold 22px sans-serif";
+      c.fillText(title, pad, y);
+      y += 20;
+      c.font = "19px sans-serif";
+      rows.forEach(([k, v]) => {
+        c.fillStyle = "#5f6b82";
+        c.fillText(k, pad, y + 24);
+        c.fillStyle = "#111827";
+        c.fillText(v, pad + 175, y + 24);
+        c.strokeStyle = "#eceff4";
+        c.beginPath(); c.moveTo(pad, y + 36); c.lineTo(W - pad, y + 36); c.stroke();
+        y += 42;
+      });
+      return y + 26;
+    }
+
+    let y = 154;
+    y = drawTable("1. 취업 사업장 및 근로 조건", workRows, y);
+    y = drawTable("2. 미성년 근로자 인적사항", minorRows, y);
+    y = drawTable("3. 친권자(후견인) 인적사항", guardRows, y);
+
+    c.fillStyle = "#1b2a4a";
+    c.font = "bold 22px sans-serif";
+    c.fillText("4. 동의 내용 및 친권자 서명", pad, y);
+    y += 16;
+
+    c.fillStyle = "#f8f9fb";
+    c.fillRect(pad, y, W - pad * 2, consentBoxH);
+    c.strokeStyle = "#d9e0ec";
+    c.strokeRect(pad, y, W - pad * 2, consentBoxH);
+    c.fillStyle = "#222b3a";
+    c.font = "18.5px sans-serif";
+    consentLines.forEach((ln, idx) => c.fillText(ln, pad + 14, y + 30 + idx * 26));
+    y += consentBoxH + 26;
+
+    c.fillStyle = "#5f6b82";
+    c.font = "bold 19px sans-serif";
+    c.fillText("친권자(후견인) 서명", pad, y + 26);
+    c.strokeStyle = "#cfd6e3";
+    c.strokeRect(pad + 190, y, 360, 120);
+    c.drawImage(canvas, pad + 194, y + 4, 352, 112);
+
+    const dataUrl = out.toDataURL("image/png");
+    document.getElementById("result-img").src = dataUrl;
+    const dl = document.getElementById("download-link");
+    dl.href = dataUrl;
+    dl.download = `보호자동의서_${mName}_${signDate}.png`;
+
+    out.toBlob(b => { finalBlob = b; }, "image/png");
+    const box = document.getElementById("result-card");
+    box.classList.add("show");
+    box.scrollIntoView({ behavior: "smooth" });
+  };
+
+  document.getElementById("share-btn").onclick = async () => {
+    if (!finalBlob || !navigator.share) {
+      alert("이미지를 길게 누르거나 '이미지 저장하기' 버튼을 눌러 저장한 뒤 카카오톡으로 보내 주세요.");
+      return;
+    }
+    const name = document.getElementById("minor-name").value.trim() || "근로자";
+    const file = new File([finalBlob], `보호자동의서_${name}.png`, { type: "image/png" });
+    try {
+      await navigator.share({ files: [file], title: `미성년자 보호자 동의서 (${name})` });
+    } catch {}
+  };
+})();
+</script>
+</body>
+</html>
