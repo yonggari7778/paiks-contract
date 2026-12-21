@@ -312,11 +312,56 @@
   const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
   document.getElementById("emp-date").value = todayStr;
 
+  function fmtYmd(v) {
+    return /^\d{8}$/.test(v || "") ? `${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6,8)}` : (v || "");
+  }
+  const PLACE_MAP = { "1": "빽다방 칠곡석적중리점", "2": "메가커피 칠곡석적점" };
+  const JOB_MAP = { "1": "음료제조 및 손님응대" };
+  const CORP_MAP = { "1": "㈜더본코리아", "2": "(주)앤하우스" };
+
   function decodeCode(raw) {
     if (!raw) return null;
     let s = raw.trim();
     if (s.includes("?c=")) s = s.split("?c=")[1].split("&")[0];
     else if (s.includes("#")) s = s.split("#")[1];
+    if (s.startsWith("1.")) {
+      let b = s.slice(2).replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      try {
+        const bin = atob(b);
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        const a = JSON.parse(new TextDecoder().decode(bytes));
+        if (!Array.isArray(a)) return null;
+        const fl = Number(a[16] || 0);
+        const ins = [];
+        if (fl & 2) ins.push("고용보험");
+        if (fl & 4) ins.push("산재보험");
+        if (fl & 8) ins.push("국민연금");
+        if (fl & 16) ins.push("건강보험");
+        const hol = a[12] || "";
+        return {
+          name: a[0] || "",
+          place: PLACE_MAP[a[1]] || a[1] || "",
+          job: JOB_MAP[a[2]] || a[2] || "",
+          probStart: fmtYmd(a[3]),
+          probEnd: fmtYmd(a[4]),
+          start: fmtYmd(a[5]),
+          end: a[6] === "0" ? "기간 정함 없음" : fmtYmd(a[6]),
+          workStart: a[7] || "",
+          workEnd: a[8] || "",
+          breakStart: a[9] || "",
+          breakEnd: a[10] || "",
+          days: a[11] || "",
+          holiday: !hol || hol === "없음" ? (hol || "") : (hol.endsWith("요일") ? hol : hol + "요일"),
+          wage: a[13] || "",
+          bonus: a[14] === "0" ? "없음" : (a[14] || "없음"),
+          allowance: a[15] === "0" ? "없음" : (a[15] || "없음"),
+          weeklyPay: !!(fl & 1),
+          ins,
+          corp: CORP_MAP[a[17]] || a[17] || ""
+        };
+      } catch { return null; }
+    }
     s = s.replace(/-/g, "+").replace(/_/g, "/");
     while (s.length % 4) s += "=";
     try {

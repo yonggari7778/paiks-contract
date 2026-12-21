@@ -363,11 +363,37 @@
     return new TextDecoder().decode(bytes);
   }
 
+  function fmtYmd(v) {
+    return /^\d{8}$/.test(v || "") ? `${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6,8)}` : (v || "");
+  }
+  const PLACE_MAP = { "1": "빽다방 칠곡석적중리점", "2": "메가커피 칠곡석적점" };
+  const JOB_MAP = { "1": "음료제조 및 손님응대" };
+
   const params = new URLSearchParams(location.search);
   const rawC = params.get("c");
   let data = null;
   if (rawC) {
-    try { data = JSON.parse(b64UrlDecode(rawC)); } catch {}
+    try {
+      if (rawC.startsWith("1.")) {
+        const a = JSON.parse(b64UrlDecode(rawC.slice(2)));
+        if (Array.isArray(a)) {
+          data = {
+            name: a[0] || "",
+            place: PLACE_MAP[a[1]] || a[1] || "",
+            job: JOB_MAP[a[2]] || a[2] || "",
+            start: fmtYmd(a[3]),
+            end: a[4] === "0" ? "기간 정함 없음" : fmtYmd(a[4]),
+            workStart: a[5] || "",
+            workEnd: a[6] || "",
+            breakStart: a[7] || "",
+            breakEnd: a[8] || "",
+            wage: a[9] || ""
+          };
+        }
+      } else {
+        data = JSON.parse(b64UrlDecode(rawC));
+      }
+    } catch {}
   }
 
   const hasPrefill = Boolean(data && data.place);
