@@ -290,24 +290,26 @@
     </div>
 
     <div class="err" id="err-msg"></div>
-    <button type="button" class="btn-main" id="submit-btn">서명 완료 · 계약서 이미지 만들기</button>
+    <button type="button" class="btn-main" id="submit-btn">계약서 작성 완료</button>
   </div>
 
   <div class="card result-box" id="result-card">
     <h2>✅ 계약서 서명 완료</h2>
-    <p class="notice" style="margin-top:0;color:var(--ok);font-weight:700;">아래 완성된 계약서 이미지를 저장해서 사장님께 카카오톡으로 보내 주세요.</p>
+    <p class="notice" id="send-status" style="margin-top:0;color:var(--ok);font-weight:700;">사장님께 계약서가 자동 전송되고 있어요…</p>
     <img id="result-img" class="preview-img" alt="완성된 근로계약서 이미지">
     <div class="btn-row no-print">
       <a id="download-link" class="btn-accent" download="근로계약서.png">📥 이미지 저장</a>
       <button type="button" class="btn-sm" id="share-btn" style="font-size:14px;border-radius:12px;">📤 공유하기</button>
     </div>
-    <p class="notice no-print">입력한 개인정보는 외부 서버로 전송되지 않고 이 화면 안에서만 이미지로 만들어집니다.</p>
+    <p class="notice no-print">계약서는 사장님께 자동 전송돼요. 아래 이미지 저장 버튼은 백업용이에요.</p>
   </div>
   </div>
 </div>
 
 <script>
 (() => {
+  const RELAY_URL = "https://script.google.com/macros/s/AKfycby2x82RuZKde576LIqSHs-Uywe-r2hS3XYf6PPuPwFaZD4aSiSSo3-mCnCZSpDnpOuQKA/exec";
+  const RELAY_TOKEN = "PoSrlTo8Yims3al4uUvY8Um1Tn3qrWAr";
   const today = new Date();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
   document.getElementById("emp-date").value = todayStr;
@@ -692,6 +694,36 @@
     const box = document.getElementById("result-card");
     box.classList.add("show");
     box.scrollIntoView({ behavior: "smooth" });
+
+    // 사장님 아티팩트로 이어지는 임시 중계함으로 자동 전송
+    const statusEl = document.getElementById("send-status");
+    statusEl.textContent = "사장님께 계약서가 자동 전송되고 있어요…";
+    statusEl.style.color = "";
+    const sigOut = document.createElement("canvas");
+    const sigScale = Math.min(1, 480 / canvas.width);
+    sigOut.width = Math.max(1, Math.round(canvas.width * sigScale));
+    sigOut.height = Math.max(1, Math.round(canvas.height * sigScale));
+    const sctx = sigOut.getContext("2d");
+    sctx.fillStyle = "#ffffff";
+    sctx.fillRect(0, 0, sigOut.width, sigOut.height);
+    sctx.drawImage(canvas, 0, 0, sigOut.width, sigOut.height);
+    const payload = {
+      writeToken: RELAY_TOKEN,
+      type: "contract",
+      store: data.place || "",
+      name, rrn, bank, addr, date,
+      sigDataUrl: sigOut.toDataURL("image/png"),
+      contractData: data
+    };
+    const sendOnce = () => fetch(RELAY_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    sendOnce().catch(() => new Promise(r => setTimeout(r, 1500)).then(sendOnce))
+      .then(() => { statusEl.textContent = "사장님께 계약서가 자동 전송되었어요!"; statusEl.style.color = "var(--ok)"; })
+      .catch(() => { statusEl.textContent = "자동 전송에 실패했어요. 아래 이미지를 저장해서 사장님께 보내 주세요."; statusEl.style.color = "var(--danger)"; });
   };
 
   document.getElementById("share-btn").onclick = async () => {
