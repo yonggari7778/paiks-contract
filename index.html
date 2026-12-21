@@ -553,7 +553,9 @@
 
   // Render full contract PNG
   let finalBlob = null;
+  let busy = false;
   document.getElementById("submit-btn").onclick = () => {
+    if (busy) return;
     const err = document.getElementById("err-msg");
     err.style.display = "none";
     const name = document.getElementById("emp-name").value.trim();
@@ -579,6 +581,11 @@
       err.style.display = "block";
       return;
     }
+
+    busy = true;
+    const submitBtn = document.getElementById("submit-btn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "전송 중…";
 
     const W = 1000;
     const pad = 48;
@@ -722,8 +729,8 @@
       body: JSON.stringify(payload)
     });
     sendOnce().catch(() => new Promise(r => setTimeout(r, 1500)).then(sendOnce))
-      .then(() => { statusEl.textContent = "사장님께 계약서가 자동 전송되었어요!"; statusEl.style.color = "var(--ok)"; })
-      .catch(() => { statusEl.textContent = "자동 전송에 실패했어요. 아래 이미지를 저장해서 사장님께 보내 주세요."; statusEl.style.color = "var(--danger)"; });
+      .then(() => { statusEl.textContent = "사장님께 계약서가 자동 전송되었어요!"; statusEl.style.color = "var(--ok)"; submitBtn.textContent = "전송 완료 ✓"; })
+      .catch(() => { statusEl.textContent = "자동 전송에 실패했어요. 아래 이미지를 저장해서 사장님께 보내 주세요."; statusEl.style.color = "var(--danger)"; submitBtn.textContent = "다시 전송"; submitBtn.disabled = false; busy = false; });
   };
 
   document.getElementById("share-btn").onclick = async () => {

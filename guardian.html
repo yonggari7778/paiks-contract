@@ -340,20 +340,24 @@
 
     <button type="button" class="btn-primary" id="submit-btn">완성된 동의서 이미지 만들기</button>
     <p class="err" id="err-msg"></p>
-    <p class="note">입력한 정보는 외부 서버로 전송되지 않으며, 내 기기 안에서만 이미지로 저장됩니다.</p>
+    <p class="note">입력한 정보는 사장님(매장)께 자동 전송되며, 완성 이미지는 내 기기에 저장·공유할 수 있어요.</p>
   </div>
 
   <div class="card result-box" id="result-card">
-    <h2>완료! 아래 이미지를 저장해 매장에 보내 주세요</h2>
+    <h2>✅ 보호자 동의서 서명 완료</h2>
+    <p class="note" id="send-status" style="color:var(--ok);font-weight:700;">사장님께 보호자 동의서가 자동 전송되고 있어요…</p>
     <p class="note">모바일에서는 이미지를 길게 눌러 저장하거나 아래 버튼을 눌러 공유할 수 있습니다.</p>
     <a id="download-link" class="btn-accent" download="미성년자_보호자동의서.png">이미지 저장하기 (PNG)</a>
     <button type="button" class="btn-primary" id="share-btn" style="margin-top:8px; background:var(--ok);">카톡 / 공유하기로 바로 보내기</button>
     <img id="result-img" class="result-img" alt="완성된 보호자 동의서">
+    <p class="note">동의서는 사장님께 자동 전송돼요. 아래 이미지 저장 버튼은 백업용이에요.</p>
   </div>
 </div>
 
 <script>
 (function() {
+  const RELAY_URL = "https://script.google.com/macros/s/AKfycby2x82RuZKde576LIqSHs-Uywe-r2hS3XYf6PPuPwFaZD4aSiSSo3-mCnCZSpDnpOuQKA/exec";
+  const RELAY_TOKEN = "PoSrlTo8Yims3al4uUvY8Um1Tn3qrWAr";
   function b64UrlDecode(str) {
     let s = str.replace(/-/g, "+").replace(/_/g, "/");
     while (s.length % 4) s += "=";
@@ -497,7 +501,9 @@
   };
 
   let finalBlob = null;
+  let busy = false;
   document.getElementById("submit-btn").onclick = () => {
+    if (busy) return;
     const err = document.getElementById("err-msg");
     err.style.display = "none";
 
@@ -552,6 +558,11 @@
       err.style.display = "block";
       return;
     }
+
+    busy = true;
+    const submitBtn = document.getElementById("submit-btn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "동의서 전송 중…";
 
     const W = 1000;
     const pad = 48;
@@ -670,6 +681,61 @@
     const box = document.getElementById("result-card");
     box.classList.add("show");
     box.scrollIntoView({ behavior: "smooth" });
+
+    // 사장님 아티팩트로 이어지는 임시 중계함으로 자동 전송
+    const statusEl = document.getElementById("send-status");
+    statusEl.textContent = "사장님께 보호자 동의서가 자동 전송되고 있어요…";
+    statusEl.style.color = "";
+    const sigOut = document.createElement("canvas");
+    const sigScale = Math.min(1, 480 / canvas.width);
+    sigOut.width = Math.max(1, Math.round(canvas.width * sigScale));
+    sigOut.height = Math.max(1, Math.round(canvas.height * sigScale));
+    const sctx = sigOut.getContext("2d");
+    sctx.fillStyle = "#ffffff";
+    sctx.fillRect(0, 0, sigOut.width, sigOut.height);
+    sctx.drawImage(canvas, 0, 0, sigOut.width, sigOut.height);
+    const guardianData = {
+      place, job, period, hours, wage,
+      minor: { name: mName, birth: mBirth, phone: mPhone, addr: mAddr },
+      guardian: { name: gName, rel: gRel, birth: gBirth, phone: gPhone, addr: gAddr },
+      date: signDate
+    };
+    const payload = {
+      writeToken: RELAY_TOKEN,
+      type: "guardian",
+      store: place,
+      name: mName,
+      guardianName: gName,
+      guardianRel: gRel,
+      guardianBirth: gBirth,
+      guardianPhone: gPhone,
+      guardianAddr: gAddr,
+      minorBirth: mBirth,
+      minorPhone: mPhone,
+      minorAddr: mAddr,
+      date: signDate,
+      sigDataUrl: sigOut.toDataURL("image/png"),
+      guardianData
+    };
+    const sendOnce = () => fetch(RELAY_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    sendOnce().catch(() => new Promise(r => setTimeout(r, 1500)).then(sendOnce))
+      .then(() => {
+        statusEl.textContent = "사장님께 보호자 동의서가 자동 전송되었어요!";
+        statusEl.style.color = "var(--ok)";
+        submitBtn.textContent = "전송 완료 ✓";
+      })
+      .catch(() => {
+        statusEl.textContent = "자동 전송에 실패했어요. 아래 이미지를 저장해서 사장님께 보내 주세요.";
+        statusEl.style.color = "var(--danger)";
+        submitBtn.textContent = "다시 전송";
+        submitBtn.disabled = false;
+        busy = false;
+      });
   };
 
   document.getElementById("share-btn").onclick = async () => {
